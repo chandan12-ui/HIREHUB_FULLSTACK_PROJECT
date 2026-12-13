@@ -1,16 +1,14 @@
 import { User } from "../models/userModel.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import getDataUri from "../utils/dataUri.js";
+import getDataUri from "../utils/datauri.js";
 import cloudinary from "../utils/cloudinary.js";
-
 
 export const register = async (req, res) => {
   try {
     const { fullName, email, phoneNumber, password, role } = req.body;
     const file = req.file;
 
-   
     if (!fullName || !email || !phoneNumber || !password || !role) {
       return res.status(400).json({
         message: "Something is Missing",
@@ -18,7 +16,6 @@ export const register = async (req, res) => {
       });
     }
 
-   
     const user = await User.findOne({ email });
     if (user) {
       return res.status(400).json({
@@ -27,11 +24,9 @@ export const register = async (req, res) => {
       });
     }
 
-   
     let profileData = {};
     let profilePhoto = "";
 
-   
     if (file) {
       const fileUri = getDataUri(file);
       const cloudResponse = await cloudinary.uploader.upload(fileUri.content, {
@@ -40,10 +35,8 @@ export const register = async (req, res) => {
       profilePhoto = cloudResponse.secure_url;
     }
 
-   
     const hashPasword = await bcrypt.hash(password, 10);
 
-  
     const newUSer = await User.create({
       fullName,
       email,
@@ -51,7 +44,7 @@ export const register = async (req, res) => {
       password: hashPasword,
       role,
       profile: {
-        profilePhoto: profilePhoto, 
+        profilePhoto: profilePhoto,
       },
     });
 
@@ -104,11 +97,9 @@ export const login = async (req, res) => {
       });
     }
 
-    const token = jwt.sign(
-      { userId: user._id }, 
-      process.env.SECRET_KEY, 
-      { expiresIn: "1d" } 
-    );
+    const token = jwt.sign({ userId: user._id }, process.env.SECRET_KEY, {
+      expiresIn: "1d",
+    });
 
     let safeUser = {
       _id: user._id,
@@ -172,7 +163,9 @@ export const updateProfile = async (req, res) => {
     const user = await User.findById(req.id);
 
     if (!user) {
-      return res.status(400).json({ message: "User not found", success: false });
+      return res
+        .status(400)
+        .json({ message: "User not found", success: false });
     }
 
     if (!user.profile) {
@@ -183,16 +176,15 @@ export const updateProfile = async (req, res) => {
     if (email) user.email = email;
     if (phoneNumber) user.phoneNumber = phoneNumber;
     if (bio) user.profile.bio = bio;
-    
+
     if (skills) {
       const skillsArray = skills.split(",").map((s) => s.trim());
       user.profile.skills = skillsArray;
     }
 
-   
     if (file) {
       const fileUri = getDataUri(file);
-      
+
       const cloudResponse = await cloudinary.uploader.upload(fileUri.content, {
         resource_type: "auto",
       });
@@ -219,6 +211,8 @@ export const updateProfile = async (req, res) => {
     });
   } catch (error) {
     console.error("Update profile error:", error);
-    return res.status(500).json({ message: "Something went wrong", success: false });
+    return res
+      .status(500)
+      .json({ message: "Something went wrong", success: false });
   }
 };

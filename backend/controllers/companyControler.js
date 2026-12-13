@@ -1,6 +1,6 @@
 import e from "cors";
 import { Company } from "../models/companyModel.js";
-import getDataUri from "../utils/dataUri.js";
+import getDataUri from "../utils/datauri.js";
 import cloudinary from "../utils/cloudinary.js";
 
 export const registerCompaany = async (req, res) => {
@@ -66,13 +66,15 @@ export const getAllCompany = async (req, res) => {
 };
 //get company by companyId
 export const getComapany = async (req, res) => {
-   try {
+  try {
     const companyId = req.params.id;
     const company = await Company.findById(companyId);
     if (!company) {
-      return res.status(404).json({ message: "Company Not Found", success: false });
+      return res
+        .status(404)
+        .json({ message: "Company Not Found", success: false });
     }
-    return res.status(200).json({ company, success: true }); 
+    return res.status(200).json({ company, success: true });
   } catch (error) {
     console.error("getCompany error:", error);
     return res.status(500).json({
