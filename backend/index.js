@@ -26,7 +26,7 @@ const corsOption={
 }
 app.use(cors(corsOption))
 
-http://localhost:5173
+
 
 
 //All Apis
