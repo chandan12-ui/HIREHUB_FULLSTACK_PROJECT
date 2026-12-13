@@ -21,10 +21,12 @@ app.use(express.json());
 app.use(express.urlencoded({extended:true}));
 app.use(cookieParser());
 const corsOption={
-    origin:'http://localhost:5173',
+    origin:'https://hirehub-project-44mp.onrender.com',
     credentials:true
 }
 app.use(cors(corsOption))
+
+http://localhost:5173
 
 
 //All Apis

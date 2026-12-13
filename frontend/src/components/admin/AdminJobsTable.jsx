@@ -13,6 +13,8 @@ import { Eye, MoreHorizontal } from "lucide-react"; // ✅ Removed Edit2
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
+
+
 const AdminJobsTable = () => {
   const navigate = useNavigate();
   
