@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Navbar from "./components/shared/Navbar";
 import Signup from "./components/auth/Signup.jsx";
 import Login from "./components/auth/Login.jsx";
@@ -12,66 +12,42 @@ import CreateCompany from "./components/admin/CreateCompany";
 import ComapnySetup from "./components/admin/ComapnySetup";
 import PostJobs from "./components/admin/PostJobs";
 import Applicants from "./components/admin/Applicants";
-import ProtectedRoute from "./components/admin/ProtectedRoute";
+
+// ✅ Correct path to ProtectedRoute
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 function App() {
   const appRouter = createBrowserRouter([
+    // Public routes
+    { path: "/", element: <Home /> },
+    { path: "/login", element: <Login /> },
+    { path: "/signup", element: <Signup /> },
+    { path: "/jobs", element: <Jobs /> },
+    { path: "/jobs/details/:id", element: <JobsDetails /> },
+
+    // Student-only routes
     {
-      path: "/",
-      element: <Home />,
+      element: <ProtectedRoute allowedRoles={["student"]} />,
+      children: [
+        { path: "/profile", element: <Profile /> },
+      ],
     },
+
+    // Recruiter-only routes
     {
-      path: "/Login",
-      element: <Login />,
-    },
-    {
-      path: "/Signup",
-      element: <Signup />,
-    },
-    {
-      path:'/jobs',
-      element:<Jobs/>
-    },
-    {
-      path:'/jobs/details/:id',
-      element:<JobsDetails/>
-    },
-    {
-      path:'/profile',
-      element:<Profile/>
-    },
-    //Admin Panel Wrok
-    {
-      path:'/admin/companies',
-      element:<ProtectedRoute> <Companies/></ProtectedRoute>
-    },
-    {
-      path:'/admin/companies/create',
-      element:<ProtectedRoute> <CreateCompany/></ProtectedRoute>
-    },
-    {
-      path:'/admin/companies/:id',
-      element:<ProtectedRoute><ComapnySetup/></ProtectedRoute>
-    },
-    {
-      path:'/admin/jobs',
-      element:<ProtectedRoute><AdminJobs/></ProtectedRoute>
-    },
-    {
-      path:'/admin/jobs/create',
-      element: <ProtectedRoute><PostJobs/></ProtectedRoute>
-    },
-    {
-      path:'/admin/jobs/:id/applicants',
-      element:<ProtectedRoute><Applicants/></ProtectedRoute>
+      element: <ProtectedRoute allowedRoles={["recruiter"]} />,
+      children: [
+        { path: "/admin/companies", element: <Companies /> },
+        { path: "/admin/companies/create", element: <CreateCompany /> },
+        { path: "/admin/companies/:id", element: <ComapnySetup /> },
+        { path: "/admin/jobs", element: <AdminJobs /> },
+        { path: "/admin/jobs/create", element: <PostJobs /> },
+        { path: "/admin/jobs/:id/applicants", element: <Applicants /> },
+      ],
     },
   ]);
 
-  return (
-    <>
-      <RouterProvider router={appRouter} />
-    </>
-  );
+  return <RouterProvider router={appRouter} />;
 }
 
 export default App;

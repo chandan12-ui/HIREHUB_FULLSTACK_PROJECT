@@ -6,7 +6,7 @@ export const applyJob = async (req, res) => {
     const jobId = req.params.id;
     const userId = req.id;
 
-    //If the user is Already apply for this job
+    // Check if the user already applied
     const checkJob = await Application.findOne({
       job: jobId,
       applicant: userId,
@@ -17,15 +17,17 @@ export const applyJob = async (req, res) => {
         success: false,
       });
     }
-    //find the job
+
+    // Find the job
     const job = await Job.findById(jobId);
     if (!job) {
-      return res.status(400).json({
-        message: "Job Not found",
+      return res.status(404).json({
+        message: "Job not found",
         success: false,
       });
     }
 
+    // Create application and push to job
     const newApplication = await Application.create({
       job: jobId,
       applicant: userId,
@@ -35,7 +37,7 @@ export const applyJob = async (req, res) => {
     await job.save();
 
     return res.status(201).json({
-      message: "Job Applied Successfully ",
+      message: "Job applied successfully",
       success: true,
     });
   } catch (error) {
@@ -50,46 +52,45 @@ export const applyJob = async (req, res) => {
 export const getAllJob = async (req, res) => {
   try {
     const userId = req.id;
+
     const allJob = await Application.find({ applicant: userId })
       .sort({ createdAt: -1 })
       .populate({
         path: "job",
-        options: { sort: { createdAt: -1 } },
         populate: { path: "company" },
       });
-    if (allJob.length == 0) {
-      return res.status(404).json({
-        message: "No applications yet",
-        success: false,
-      });
-    }
+
+    // ✅ Always return 200 (even when empty)
     return res.status(200).json({
       allJob,
       success: true,
     });
   } catch (error) {
-    console.log(error);
+    console.error("getAllJob error:", error);
+    return res.status(500).json({
+      message: "Something went wrong",
+      success: false,
+    });
   }
 };
-
-//user check how may aplicant apply
 
 export const applicant = async (req, res) => {
   try {
     const jobId = req.params.id;
-    const job = await Job.findById(jobId)
-      .sort({ createdAt: -1 })
-      .populate({
-        path: "application",
-        options: { sort: { createdAt: -1 } },
-        populate: { path: "applicant", select: "-password" },
-      });
+
+    const job = await Job.findById(jobId).populate({
+      path: "application",
+      options: { sort: { createdAt: -1 } },
+      populate: { path: "applicant", select: "-password" },
+    });
+
     if (!job) {
       return res.status(404).json({
-        message: "Job Not found",
+        message: "Job not found",
         success: false,
       });
     }
+
     return res.status(200).json({
       job,
       success: true,
@@ -118,7 +119,7 @@ export const updateStatus = async (req, res) => {
     const application = await Application.findByIdAndUpdate(
       applicationId,
       { status: status.toLowerCase() },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!application) {

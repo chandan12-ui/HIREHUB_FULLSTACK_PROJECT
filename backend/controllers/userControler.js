@@ -1,8 +1,8 @@
+import cloudinary from "../utils/cloudinary.js";
+import getDataUri from "../utils/datauri.js";
 import { User } from "../models/userModel.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import getDataUri from "../utils/datauri.js";
-import cloudinary from "../utils/cloudinary.js";
 
 export const register = async (req, res) => {
   try {
@@ -27,13 +27,13 @@ export const register = async (req, res) => {
     let profileData = {};
     let profilePhoto = "";
 
-    if (file) {
-      const fileUri = getDataUri(file);
-      const cloudResponse = await cloudinary.uploader.upload(fileUri.content, {
-        resource_type: "auto",
-      });
-      profilePhoto = cloudResponse.secure_url;
-    }
+   if (file) {
+  const fileUri = getDataUri(file);
+  const cloudResponse = await cloudinary.uploader.upload(fileUri.content, {
+    resource_type: "auto",
+  });
+  profilePhoto = cloudResponse.secure_url; // or wherever you store it
+}
 
     const hashPasword = await bcrypt.hash(password, 10);
 

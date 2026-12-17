@@ -1,11 +1,11 @@
-import e from "cors";
 import { Company } from "../models/companyModel.js";
 import getDataUri from "../utils/datauri.js";
 import cloudinary from "../utils/cloudinary.js";
 
-export const registerCompaany = async (req, res) => {
+// Register Company
+export const registerCompany = async (req, res) => {
   try {
-    let { companyName } = req.body;
+    const { companyName } = req.body;
     if (!companyName) {
       return res.status(400).json({
         message: "Company Name Is Required",
@@ -13,8 +13,7 @@ export const registerCompaany = async (req, res) => {
       });
     }
 
-    let company = await Company.findOne({ companyName });
-
+    const company = await Company.findOne({ companyName });
     if (company) {
       return res.status(400).json({
         message: "You Can't Register Same Company",
@@ -22,13 +21,13 @@ export const registerCompaany = async (req, res) => {
       });
     }
 
-    let newCompany = await Company.create({
+    const newCompany = await Company.create({
       companyName,
       userId: req.id,
     });
 
-    return res.status(200).json({
-      message: "Company Register SuccessFully",
+    return res.status(201).json({
+      message: "Company Registered Successfully",
       company: newCompany,
       success: true,
     });
@@ -40,18 +39,14 @@ export const registerCompaany = async (req, res) => {
     });
   }
 };
-//get company by userId
+
+// Get All Companies by User
 export const getAllCompany = async (req, res) => {
   try {
     const userId = req.id;
     const companies = await Company.find({ userId });
-    if (!companies) {
-      return res.status(404).json({
-        message: "Companies Cot Found",
-        success: false,
-      });
-    }
 
+    // ✅ Return 200 with empty array even if none found
     return res.status(200).json({
       companies,
       success: true,
@@ -64,15 +59,16 @@ export const getAllCompany = async (req, res) => {
     });
   }
 };
-//get company by companyId
-export const getComapany = async (req, res) => {
+
+// Get Company by ID
+export const getCompany = async (req, res) => {
   try {
-    const companyId = req.params.id;
-    const company = await Company.findById(companyId);
+    const company = await Company.findById(req.params.id);
     if (!company) {
-      return res
-        .status(404)
-        .json({ message: "Company Not Found", success: false });
+      return res.status(404).json({
+        message: "Company Not Found",
+        success: false,
+      });
     }
     return res.status(200).json({ company, success: true });
   } catch (error) {
@@ -84,6 +80,7 @@ export const getComapany = async (req, res) => {
   }
 };
 
+// Update Company
 export const updateCompany = async (req, res) => {
   try {
     const { companyName, description, website, location } = req.body;
@@ -99,7 +96,7 @@ export const updateCompany = async (req, res) => {
       updateData.logo = cloudResponse.secure_url;
     }
 
-    let company = await Company.findByIdAndUpdate(req.params.id, updateData, {
+    const company = await Company.findByIdAndUpdate(req.params.id, updateData, {
       returnDocument: "after",
       runValidators: true,
     });
